@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion } from 'framer-motion';
 
 const SymptomChecker = () => {
@@ -149,7 +149,7 @@ const SymptomChecker = () => {
 
   const fetchSymptoms = async () => {
     try {
-      const response = await axios.get('/api/symptoms/symptoms');
+      const response = await api.get('/api/symptoms/symptoms');
       setSymptoms(response.data);
     } catch (error) {
       setSymptoms(['fever', 'cough', 'headache', 'fatigue', 'nausea', 'dizziness', 'sore throat', 'runny nose', 'sneezing', 'body aches', 'shortness of breath', 'chest pain', 'stomach pain', 'diarrhea', 'vomiting', 'loss of appetite', 'insomnia', 'anxiety', 'restlessness', 'skin rash']);
@@ -176,7 +176,7 @@ const SymptomChecker = () => {
     if (selectedSymptoms.length === 0) return;
     setLoading(true);
     try {
-      const response = await axios.post('/api/symptoms/check', { symptoms: selectedSymptoms });
+      const response = await api.post('/api/symptoms/check', { symptoms: selectedSymptoms });
       setResults(response.data);
     } catch (error) {
       const symptomData = [

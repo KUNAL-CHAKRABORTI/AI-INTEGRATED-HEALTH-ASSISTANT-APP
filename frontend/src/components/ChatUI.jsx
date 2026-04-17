@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const ChatUI = () => {
@@ -200,7 +200,7 @@ const ChatUI = () => {
     setIsLoading(true);
 
     try {
-      const response = await axios.post('/api/chatbot/message', {
+      const response = await api.post('/api/chatbot/message', {
         message: messageText
       });
 

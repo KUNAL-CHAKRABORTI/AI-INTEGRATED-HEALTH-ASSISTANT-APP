@@ -10,7 +10,8 @@ export default defineConfig({
     allowedHosts: ['.ngrok-free.dev', 'localhost', '127.0.0.1', 'willow-tuskless-crustily.ngrok-free.dev'],
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        // Use VITE_API_URL when running dev if provided, otherwise fallback to localhost
+        target: process.env.VITE_API_URL || 'http://localhost:5001',
         changeOrigin: true
       }
     }

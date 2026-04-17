@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion } from 'framer-motion';
 import { useAuth } from '../App';
 
@@ -212,14 +212,8 @@ const Pharmacy = () => {
         console.log('Order payload:', payload);
 
         // NOTE: server.js mounts order routes at /api/order
-        const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001';
-        const url = `${API_BASE}/api/order`;
-
-        const res = await axios.post(url, payload, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+        // Use centralized api instance which reads `import.meta.env.VITE_API_URL` (set this on Vercel)
+        const res = await api.post('/api/order', payload);
 
         console.log('Order response:', res.data);
 

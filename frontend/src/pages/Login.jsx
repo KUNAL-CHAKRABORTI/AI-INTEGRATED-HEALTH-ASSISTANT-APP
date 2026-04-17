@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import api from '../services/api';
 import { useAuth } from '../App';
 import SparkleBackground from '../components/SparkleBackground';
 
@@ -53,18 +53,10 @@ const Login = () => {
         password: formData.password
       });
 
-      const response = await axios.post(
-        'http://localhost:5001/api/auth/login',
-        {
-          email: formData.email,
-          password: formData.password
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+      const response = await api.post('/api/auth/login', {
+        email: formData.email,
+        password: formData.password
+      });
 
       console.log('✅ Login successful!');
       console.log('📋 Response:', response.data);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion } from 'framer-motion';
 import { calculateAIScore, predictHealthRisk } from '../services/aiService';
 
@@ -29,7 +29,7 @@ const HealthScore = () => {
     
     setTimeout(async () => {
       try {
-        const response = await axios.post('/api/healthscore/calculate', {
+        const response = await api.post('/api/healthscore/calculate', {
           age: parseInt(formData.age),
           bmi: parseFloat(formData.bmi),
           sleepHours: parseFloat(formData.sleepHours),
@@ -128,7 +128,7 @@ const HealthScore = () => {
 
   const fetchTips = async () => {
     try {
-      const response = await axios.get('/api/healthscore/tips');
+      const response = await api.get('/api/healthscore/tips');
       setTips(response.data);
     } catch (error) {
       setTips({ Sleep: ['Maintain consistent sleep schedule', 'Avoid screens before bed'], Exercise: ['150min weekly exercise', 'Include strength training'], Nutrition: ['Eat balanced meals', 'Stay hydrated'], Mental: ['Practice mindfulness', 'Take breaks'], Hydration: ['Drink 8 glasses daily', 'Start morning with water'] });
