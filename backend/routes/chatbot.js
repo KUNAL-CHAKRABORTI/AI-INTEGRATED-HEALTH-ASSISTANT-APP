@@ -1,5 +1,11 @@
 const express = require('express');
+const axios = require('axios');
 const router = express.Router();
+
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+
+// System prompt for Anaya
+const SYSTEM_PROMPT = "You are Anaya, a friendly and caring AI health assistant. Provide simple health guidance, avoid diagnosis, and remind users to consult a doctor for serious symptoms.";
 
 // Specific health advice rules
 const healthAdviceRules = {
@@ -69,33 +75,32 @@ const chatbotResponses = {
   ]
 };
 
-// Get chatbot response
-router.post('/message', (req, res) => {
+// Core handler that will try Groq when available, otherwise fall back to rule-based responses
+const handleChatMessage = async (req, res) => {
   const { message } = req.body;
-  
+
   if (!message) {
     return res.status(400).json({ error: 'Please provide a message' });
   }
 
   const lowerMessage = message.toLowerCase();
-  let response;
   let category = 'default';
 
-  // Check specific health advice rules first (highest priority)
-  if (lowerMessage.includes('fever')) {
-    const advice = healthAdviceRules.fever[Math.floor(Math.random() * healthAdviceRules.fever.length)];
-    response = advice;
-    category = 'fever';
-  } else if (lowerMessage.includes('stress')) {
-    const advice = healthAdviceRules.stress[Math.floor(Math.random() * healthAdviceRules.stress.length)];
-    response = advice;
-    category = 'stress';
-  } else if (lowerMessage.includes('headache') || lowerMessage.includes('head pain')) {
-    const advice = healthAdviceRules.headache[Math.floor(Math.random() * healthAdviceRules.headache.length)];
-    response = advice;
-    category = 'headache';
-  } else {
-    // Determine category based on message content
+  // Small helper to pick existing rule-based reply
+  const pickRuleReply = () => {
+    if (lowerMessage.includes('fever')) {
+      category = 'fever';
+      return healthAdviceRules.fever[Math.floor(Math.random() * healthAdviceRules.fever.length)];
+    }
+    if (lowerMessage.includes('stress')) {
+      category = 'stress';
+      return healthAdviceRules.stress[Math.floor(Math.random() * healthAdviceRules.stress.length)];
+    }
+    if (lowerMessage.includes('headache') || lowerMessage.includes('head pain')) {
+      category = 'headache';
+      return healthAdviceRules.headache[Math.floor(Math.random() * healthAdviceRules.headache.length)];
+    }
+
     if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
       category = 'greeting';
     } else if (lowerMessage.includes('symptom') || lowerMessage.includes('pain') || lowerMessage.includes('feel')) {
@@ -112,17 +117,56 @@ router.post('/message', (req, res) => {
       category = 'general';
     }
 
-    // Select random response from category
     const responses = chatbotResponses[category] || chatbotResponses.default;
-    response = responses[Math.floor(Math.random() * responses.length)];
+    return responses[Math.floor(Math.random() * responses.length)];
+  };
+
+  // If GROQ key exists, attempt to call Groq API
+  if (GROQ_API_KEY) {
+    try {
+      const payload = {
+        model: 'llama-3.1-8b-instant',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: message }
+        ]
+      };
+
+      const groqResp = await axios.post('https://api.groq.com/openai/v1/chat/completions', payload, {
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      });
+
+      // Try expected OpenAI-like response shape: choices[0].message.content
+      let botText = null;
+      if (groqResp && groqResp.data && Array.isArray(groqResp.data.choices) && groqResp.data.choices[0]) {
+        botText = groqResp.data.choices[0].message?.content || groqResp.data.choices[0].text || null;
+      }
+
+      if (botText) {
+        return res.json({ userMessage: message, botResponse: botText, category: 'ai' });
+      }
+    } catch (err) {
+      // Improved error logging for debugging Groq integration
+      console.error('Groq API error:', err.response?.data || err.message);
+      console.error('Groq request failed; falling back to rule-based responses.');
+      // Fall through to rule-based reply
+    }
+  } else {
+    console.log('GROQ_API_KEY not set; using rule-based chatbot fallback.');
   }
 
-  res.json({
-    userMessage: message,
-    botResponse: response,
-    category
-  });
-});
+  // Fallback to the original rule-based logic
+  const reply = pickRuleReply();
+  return res.json({ userMessage: message, botResponse: reply, category });
+};
+
+// Mount the handler on /message for compatibility
+router.post('/message', handleChatMessage);
 
 module.exports = router;
+module.exports.handleChatMessage = handleChatMessage;
 

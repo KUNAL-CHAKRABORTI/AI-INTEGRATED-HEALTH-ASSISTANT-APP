@@ -27,7 +27,7 @@ const Appointment = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.name.trim()) newErrors.name = 'Name is required';
     if (!formData.email.trim()) newErrors.email = 'Email is required';
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
@@ -47,10 +47,42 @@ const Appointment = () => {
     if (!validateForm()) return;
 
     setLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setSubmitted(true);
-    setLoading(false);
+
+    try {
+      const res = await fetch("http://localhost:5001/api/appointments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Appointment booking failed");
+        return;
+      }
+
+      setSubmitted(true);
+
+      // ✅ Reset form after success (IMPORTANT)
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        doctor: "",
+        date: "",
+        time: "",
+        reason: ""
+      });
+
+    } catch (error) {
+      console.error(error); // better debugging
+      alert("Server not responding");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleChange = (e) => {
@@ -83,8 +115,8 @@ const Appointment = () => {
       {/* Doctors Grid */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {doctors.map((doctor) => (
-          <motion.div 
-            key={doctor.id} 
+          <motion.div
+            key={doctor.id}
             whileHover={{ scale: 1.02, y: -4 }}
             className="bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/10 p-6 text-center shadow-xl hover:shadow-blue-500/20 hover:border-blue-400/50 transition-all cursor-pointer group"
             onClick={() => setFormData({ ...formData, doctor: doctor.name })}
@@ -95,9 +127,9 @@ const Appointment = () => {
               {doctor.specialty}
             </span>
             {formData.doctor === doctor.name && (
-              <motion.div 
-                initial={{ scale: 0 }} 
-                animate={{ scale: 1 }} 
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
                 className="absolute -inset-2 bg-blue-500/20 rounded-2xl -z-10 blur"
               />
             )}
@@ -107,28 +139,28 @@ const Appointment = () => {
 
       {/* Customer Care */}
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-  <a
-    href="tel:+919810245121"
-    className="bg-gradient-to-br from-green-900/60 to-emerald-900/60 backdrop-blur-xl rounded-2xl border border-green-500/30 p-6 text-center block"
-  >
-    <div className="text-3xl mb-3">📞</div>
-    <h3 className="text-lg font-bold text-white mb-2">Customer Care</h3>
-    <p className="text-green-300 mb-3">For booking help:</p>
-    <p className="text-2xl font-bold text-green-400">+91 98102 45121</p>
-  </a>
+        <a
+          href="tel:+919810245121"
+          className="bg-gradient-to-br from-green-900/60 to-emerald-900/60 backdrop-blur-xl rounded-2xl border border-green-500/30 p-6 text-center block"
+        >
+          <div className="text-3xl mb-3">📞</div>
+          <h3 className="text-lg font-bold text-white mb-2">Customer Care</h3>
+          <p className="text-green-300 mb-3">For booking help:</p>
+          <p className="text-2xl font-bold text-green-400">+91 98102 45121</p>
+        </a>
 
-  <a
-    href="https://wa.me/919810245121?text=Hello%2C%20I%20want%20to%20book%20an%20appointment"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="bg-gradient-to-br from-purple-900/60 to-pink-900/60 backdrop-blur-xl rounded-2xl border border-purple-500/30 p-6 text-center block"
-  >
-    <div className="text-3xl mb-3">💬</div>
-    <h3 className="text-lg font-bold text-white mb-2">Live Chat</h3>
-    <p className="text-purple-300 mb-3">24/7 Support Available</p>
-    <p className="text-2xl font-bold text-purple-400">Click to Chat</p>
-  </a>
-</motion.div>
+        <a
+          href="https://wa.me/919810245121?text=Hello%2C%20I%20want%20to%20book%20an%20appointment"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-gradient-to-br from-purple-900/60 to-pink-900/60 backdrop-blur-xl rounded-2xl border border-purple-500/30 p-6 text-center block"
+        >
+          <div className="text-3xl mb-3">💬</div>
+          <h3 className="text-lg font-bold text-white mb-2">Live Chat</h3>
+          <p className="text-purple-300 mb-3">24/7 Support Available</p>
+          <p className="text-2xl font-bold text-purple-400">Click to Chat</p>
+        </a>
+      </motion.div>
 
       {/* Form */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-2">
@@ -137,15 +169,15 @@ const Appointment = () => {
             <span className="w-2 h-10 bg-gradient-to-b from-blue-400 to-indigo-500 rounded-full"></span>
             Appointment Details
           </h2>
-          
+
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Full Name *</label>
-                <input 
-                  type="text" 
-                  name="name" 
-                  value={formData.name} 
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.name ? 'border-red-500' : 'border-white/10'}`}
                   placeholder="John Doe"
@@ -154,10 +186,10 @@ const Appointment = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Email *</label>
-                <input 
-                  type="email" 
-                  name="email" 
-                  value={formData.email} 
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.email ? 'border-red-500' : 'border-white/10'}`}
                   placeholder="john@example.com"
@@ -169,10 +201,10 @@ const Appointment = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Phone *</label>
-                <input 
-                  type="tel" 
-                  name="phone" 
-                  value={formData.phone} 
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.phone ? 'border-red-500' : 'border-white/10'}`}
                   placeholder="+1 (555) 123-4567"
@@ -181,10 +213,10 @@ const Appointment = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Appointment Date *</label>
-                <input 
-                  type="date" 
-                  name="date" 
-                  value={formData.date} 
+                <input
+                  type="date"
+                  name="date"
+                  value={formData.date}
                   onChange={handleChange}
                   min={new Date().toISOString().split('T')[0]}
                   className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.date ? 'border-red-500' : 'border-white/10'}`}
@@ -196,15 +228,15 @@ const Appointment = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Time Slot *</label>
-                <select 
-                  name="time" 
-                  value={formData.time} 
+                <select
+                  name="time"
+                  value={formData.time}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white text-lg focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.time ? 'border-red-500' : 'border-white/10'}`}
+                  className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all ${errors.time ? 'border-red-500' : 'border-white/10'}`}
                 >
-                  <option value="">Select time</option>
+                  <option value="" className="text-black">Select time</option>
                   {timeSlots.map(slot => (
-                    <option key={slot} value={slot} className="py-2 text-lg">
+                    <option key={slot} value={slot} className="text-black">
                       {slot}
                     </option>
                   ))}
@@ -213,10 +245,10 @@ const Appointment = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Reason for Visit *</label>
-                <textarea 
-                  name="reason" 
+                <textarea
+                  name="reason"
                   rows="3"
-                  value={formData.reason} 
+                  value={formData.reason}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all resize-none ${errors.reason ? 'border-red-500' : 'border-white/10'}`}
                   placeholder="Describe your symptoms or reason for visit..."
@@ -250,22 +282,22 @@ const Appointment = () => {
 
       {/* Success Modal */}
       {submitted && (
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.8 }} 
-          animate={{ opacity: 1, scale: 1 }} 
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
           onClick={() => setSubmitted(false)}
         >
-          <motion.div 
-            initial={{ scale: 0.8, y: 20 }} 
-            animate={{ scale: 1, y: 0 }} 
+          <motion.div
+            initial={{ scale: 0.8, y: 20 }}
+            animate={{ scale: 1, y: 0 }}
             className="bg-gradient-to-br from-green-900/95 to-emerald-900/95 backdrop-blur-xl rounded-3xl border border-green-500/30 p-8 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="text-center mb-6">
-              <motion.div 
-                animate={{ rotate: [0, 360] }} 
+              <motion.div
+                animate={{ rotate: [0, 360] }}
                 transition={{ duration: 1, repeat: Infinity }}
                 className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-2xl text-3xl"
               >
@@ -288,9 +320,9 @@ const Appointment = () => {
                 <span>Time: <span className="font-semibold text-white">{formData.time}</span></span>
               </div>
             </div>
-            <motion.button 
-              onClick={() => setSubmitted(false)} 
-              whileHover={{ scale: 1.02 }} 
+            <motion.button
+              onClick={() => setSubmitted(false)}
+              whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-2xl shadow-lg transition-all"
             >

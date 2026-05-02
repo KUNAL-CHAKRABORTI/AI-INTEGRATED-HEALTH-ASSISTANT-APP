@@ -1,6 +1,7 @@
 import ChatUI from '../components/ChatUI';
 import { motion } from 'framer-motion';
 import SparkleBackground from '../components/SparkleBackground';
+import { useEffect, useRef } from 'react';
 
 const Chatbot = () => {
   const suggestedQuestions = [
@@ -24,6 +25,28 @@ const Chatbot = () => {
     window.dispatchEvent(event);
   };
 
+  const chatWrapperRef = useRef(null);
+
+  useEffect(() => {
+    // Tweak the embedded ChatUI DOM to reflect Anaya's name and placeholder without altering the component file
+    const el = chatWrapperRef.current;
+    if (!el) return;
+
+    // Update input placeholder
+    const input = el.querySelector('input[type="text"]');
+    if (input) {
+      input.placeholder = 'Ask Anaya about your health...';
+    }
+
+    // Replace visible assistant name in header to 'Anaya'
+    const headers = el.querySelectorAll('h3, h1, h2');
+    headers.forEach(h => {
+      if (h.textContent && h.textContent.includes('AI Health Assistant')) {
+        h.textContent = h.textContent.replace(/AI Health Assistant/gi, 'Anaya');
+      }
+    });
+  }, []);
+
   return (
     <div className="space-y-6 min-h-screen relative">
       {/* Sparkle Background */}
@@ -45,19 +68,26 @@ const Chatbot = () => {
             <h1 className="text-3xl font-bold text-white">AI Health Chatbot</h1>
           </div>
           <p className="text-purple-200 text-lg ml-2">Ask any health-related questions and get instant answers</p>
+
         </motion.div>
 
+        <div className="rounded-xl border border-yellow-400/30 bg-yellow-500/10 p-4 text-yellow-100 text-sm">
+          ⚠️ This AI gives general health guidance only. It is not a replacement for a doctor.
+          For emergencies, contact local emergency services immediately.
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 }}
             className="lg:col-span-3 h-full"
+            ref={chatWrapperRef}
           >
             <ChatUI />
           </motion.div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
@@ -155,7 +185,7 @@ const Chatbot = () => {
           ))}
         </div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
@@ -164,7 +194,7 @@ const Chatbot = () => {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-xl font-bold text-white mb-1">Ready to Improve Your Health?</h3>
-              <p className="text-white/80 text-sm">Chat with our AI to get personalized health advice</p>
+              <p className="text-white/80 text-sm">Chat with our AI to get general health guidance</p>
             </div>
             <motion.button
               onClick={() => handleQuestionClick("Give me a comprehensive health assessment")}

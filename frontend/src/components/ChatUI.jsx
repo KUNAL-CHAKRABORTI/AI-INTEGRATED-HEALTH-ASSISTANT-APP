@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const ChatUI = () => {
   const [messages, setMessages] = useState([
-    { id: 1, text: "Hello! I'm your AI Health Assistant. How can I help you today?", sender: 'bot' }
+    { id: 1, text: "Hello! I'm Anaya. How can I help you today?", sender: 'bot' }
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -15,16 +15,24 @@ const ChatUI = () => {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const recognitionRef = useRef(null);
-
-  const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const lastMessageIdRef = useRef(null);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
+    const last = messages[messages.length - 1];
+    if (!last) return;
+    if (lastMessageIdRef.current === last.id) return;
+    lastMessageIdRef.current = last.id;
+
+    // Wait for layout/animation then scroll smoothly to the end
+    requestAnimationFrame(() => {
+      try {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      } catch (e) {
+        // Fallback to instant scroll
+        messagesEndRef.current?.scrollIntoView();
+      }
+    });
+  }, [messages.length]);
 
   const checkPermissionStatus = async () => {
     try {
@@ -57,13 +65,13 @@ const ChatUI = () => {
   const createRecognitionInstance = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return null;
-    
+
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
     recognition.maxAlternatives = 1;
-    
+
     return recognition;
   };
 
@@ -79,7 +87,7 @@ const ChatUI = () => {
         setInputMessage(prev => prev + ' ' + transcript.trim());
       }
     };
-    
+
     recognition.onerror = (event) => {
       setIsListening(false);
       switch (event.error) {
@@ -97,11 +105,11 @@ const ChatUI = () => {
           setVoiceError(`Error: ${event.error}`);
       }
     };
-    
+
     recognition.onend = () => {
       setIsListening(false);
     };
-    
+
     recognition.onstart = () => {
       setVoiceError(null);
     };
@@ -127,10 +135,10 @@ const ChatUI = () => {
   useEffect(() => {
     initVoiceRecognition();
     checkPermissionStatus();
-    
+
     return () => {
       if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch (e) {}
+        try { recognitionRef.current.stop(); } catch (e) { }
       }
     };
   }, []);
@@ -152,24 +160,24 @@ const ChatUI = () => {
       setVoiceError('Microphone access blocked.');
       return;
     }
-    
+
     if (permissionStatus === 'prompt') {
       const granted = await requestPermission();
       if (!granted) return;
     }
-    
+
     if (recognitionRef.current && !isListening) {
       if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch (e) {}
+        try { recognitionRef.current.stop(); } catch (e) { }
       }
-      
+
       recognitionRef.current = createRecognitionInstance();
-      
+
       if (recognitionRef.current) {
         setupRecognitionHandlers(recognitionRef.current);
         setIsListening(true);
         setVoiceError(null);
-        
+
         try {
           recognitionRef.current.start();
         } catch (e) {
@@ -181,7 +189,7 @@ const ChatUI = () => {
 
   const stopListening = () => {
     if (recognitionRef.current && isListening) {
-      try { recognitionRef.current.stop(); } catch (e) {}
+      try { recognitionRef.current.stop(); } catch (e) { }
       setIsListening(false);
     }
   };
@@ -241,7 +249,7 @@ const ChatUI = () => {
       {/* Chat Header */}
       <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 p-4 flex-shrink-0">
         <div className="flex items-center gap-4">
-          <motion.div 
+          <motion.div
             className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center"
             animate={{ scale: [1, 1.1, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
@@ -252,8 +260,8 @@ const ChatUI = () => {
           </motion.div>
           <div>
             <h3 className="font-bold text-white text-lg flex items-center gap-2">
-              AI Health Assistant
-              <motion.span 
+              Anaya — Your Smart Health Friend
+              <motion.span
                 className="w-2.5 h-2.5 bg-green-400 rounded-full"
                 animate={{ opacity: [1, 0.5, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
@@ -265,16 +273,9 @@ const ChatUI = () => {
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 relative">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 relative scroll-smooth">
         {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=600&fit=crop" 
-            alt="Chat Background" 
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/70 via-slate-800/60 to-purple-900/70"></div>
-        </div>
+        
         <AnimatePresence>
           {messages.map((message, index) => (
             <motion.div
@@ -291,15 +292,14 @@ const ChatUI = () => {
                   </svg>
                 </div>
               )}
-              
+
               <div className={`max-w-[75%] ${message.sender === 'user' ? 'order-1' : ''}`}>
                 <motion.div
                   whileHover={{ scale: 1.01 }}
-                  className={`p-4 rounded-2xl ${
-                    message.sender === 'user'
+                  className={`p-4 rounded-2xl ${message.sender === 'user'
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-br-md shadow-lg shadow-purple-500/30'
                       : 'bg-gradient-to-br from-white/10 to-white/5 text-gray-100 rounded-bl-md border border-white/10 shadow-lg'
-                  }`}
+                    }`}
                 >
                   <p className="text-sm leading-relaxed">{message.text}</p>
                 </motion.div>
@@ -320,9 +320,9 @@ const ChatUI = () => {
             </motion.div>
           ))}
         </AnimatePresence>
-        
+
         {isLoading && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="flex justify-start"
@@ -335,7 +335,7 @@ const ChatUI = () => {
             <div className="bg-gradient-to-br from-white/10 to-white/5 p-4 rounded-2xl rounded-bl-md border border-white/10 shadow-lg">
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
-                  <motion.span 
+                  <motion.span
                     key={i}
                     className="w-2.5 h-2.5 bg-purple-400 rounded-full"
                     animate={{ y: [0, -8, 0] }}
@@ -368,18 +368,17 @@ const ChatUI = () => {
             placeholder="Ask about your health..."
             className="flex-1 px-5 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:bg-white/10 transition-all text-base backdrop-blur"
           />
-          
+
           {voiceSupported && (
             <motion.button
               type="button"
               onClick={isListening ? stopListening : startListening}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
-                isListening 
-                  ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white animate-pulse shadow-lg shadow-red-500/30' 
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isListening
+                  ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white animate-pulse shadow-lg shadow-red-500/30'
                   : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/30'
-              }`}
+                }`}
               title={isListening ? 'Stop listening' : 'Voice input'}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -387,7 +386,7 @@ const ChatUI = () => {
               </svg>
             </motion.button>
           )}
-          
+
           <motion.button
             type="button"
             onClick={() => sendMessage()}

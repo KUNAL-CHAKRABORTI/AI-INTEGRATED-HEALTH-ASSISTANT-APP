@@ -1,10 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const dotenv = require('dotenv');
+require('dotenv').config();
 const connectDB = require('./config/db');
-
-// Load env vars
-dotenv.config();
 
 // Connect DB
 connectDB();
@@ -35,11 +32,23 @@ app.use('/api/cart', cartRouter);
 app.use('/api/order', orderRouter);
 app.use('/api/symptoms', symptomsRouter);
 app.use('/api/chatbot', chatbotRouter);
+// Log whether GROQ key is present for debugging (do NOT print the key itself)
+console.log('GROQ_API_KEY present:', !!process.env.GROQ_API_KEY);
 app.use('/api/healthscore', healthscoreRouter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'AI Health Assistant API is running with MongoDB' });
+});
+
+app.post("/api/appointments", (req, res) => {
+  console.log("Appointment data:", req.body);
+
+  res.status(201).json({
+    success: true,
+    message: "Appointment booked successfully",
+    appointment: req.body,
+  });
 });
 
 // Handle unhandled routes
@@ -61,5 +70,4 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
-
 
