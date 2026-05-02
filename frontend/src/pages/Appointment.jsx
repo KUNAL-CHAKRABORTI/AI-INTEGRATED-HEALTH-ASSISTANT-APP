@@ -107,19 +107,28 @@ const Appointment = () => {
 
       {/* Customer Care */}
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-gradient-to-br from-green-900/60 to-emerald-900/60 backdrop-blur-xl rounded-2xl border border-green-500/30 p-6 text-center">
-          <div className="text-3xl mb-3">📞</div>
-          <h3 className="text-lg font-bold text-white mb-2">Customer Care</h3>
-          <p className="text-green-300 mb-3">For booking help:</p>
-          <p className="text-2xl font-bold text-green-400">+1 (555) 987-6543</p>
-        </div>
-        <div className="bg-gradient-to-br from-purple-900/60 to-pink-900/60 backdrop-blur-xl rounded-2xl border border-purple-500/30 p-6 text-center">
-          <div className="text-3xl mb-3">💬</div>
-          <h3 className="text-lg font-bold text-white mb-2">Live Chat</h3>
-          <p className="text-purple-300 mb-3">24/7 Support Available</p>
-          <p className="text-2xl font-bold text-purple-400">Click to Chat</p>
-        </div>
-      </motion.div>
+  <a
+    href="tel:+919810245121"
+    className="bg-gradient-to-br from-green-900/60 to-emerald-900/60 backdrop-blur-xl rounded-2xl border border-green-500/30 p-6 text-center block"
+  >
+    <div className="text-3xl mb-3">📞</div>
+    <h3 className="text-lg font-bold text-white mb-2">Customer Care</h3>
+    <p className="text-green-300 mb-3">For booking help:</p>
+    <p className="text-2xl font-bold text-green-400">+91 98102 45121</p>
+  </a>
+
+  <a
+    href="https://wa.me/919810245121?text=Hello%2C%20I%20want%20to%20book%20an%20appointment"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="bg-gradient-to-br from-purple-900/60 to-pink-900/60 backdrop-blur-xl rounded-2xl border border-purple-500/30 p-6 text-center block"
+  >
+    <div className="text-3xl mb-3">💬</div>
+    <h3 className="text-lg font-bold text-white mb-2">Live Chat</h3>
+    <p className="text-purple-300 mb-3">24/7 Support Available</p>
+    <p className="text-2xl font-bold text-purple-400">Click to Chat</p>
+  </a>
+</motion.div>
 
       {/* Form */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-2">

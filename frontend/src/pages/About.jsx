@@ -1,22 +1,32 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-
+import { useNavigate } from "react-router-dom";
 const About = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [feedbackType, setFeedbackType] = useState('general');
   const [submitted, setSubmitted] = useState(false);
   const [rating, setRating] = useState(0);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle form submission
-    console.log('Form submitted:', { ...formData, feedbackType, rating });
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setRating(0);
-    }, 3000);
+
+    const data = {
+      ...formData,
+      feedbackType,
+      rating,
+    };
+
+    await fetch("https://formspree.io/f/mlgzdeeb", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    navigate("/thank-you");
   };
 
   const handleChange = (e) => {
@@ -65,7 +75,7 @@ const About = () => {
   return (
     <div className="space-y-8">
       {/* Hero Section */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-2xl overflow-hidden shadow-2xl"
@@ -82,7 +92,7 @@ const About = () => {
       </motion.div>
 
       {/* What This Website Does */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
@@ -90,20 +100,20 @@ const About = () => {
       >
         <h2 className="text-2xl font-bold text-white mb-6 text-center">🩺 What This Website Does</h2>
         <p className="text-gray-300 text-lg text-center max-w-3xl mx-auto">
-          This AI Health Assistant helps you check symptoms, get health tips, and ask medical questions instantly using artificial intelligence. 
+          This AI Health Assistant helps you check symptoms, get health tips, and ask medical questions instantly using artificial intelligence.
           It's like having a knowledgeable health friend available 24/7 to answer your health concerns.
         </p>
       </motion.div>
 
       {/* Platform Statistics */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
         {stats.map((stat, index) => (
-          <motion.div 
+          <motion.div
             key={index}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -118,7 +128,7 @@ const About = () => {
       </motion.div>
 
       {/* How It Helps You */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
@@ -127,7 +137,7 @@ const About = () => {
         <h2 className="text-2xl font-bold text-white mb-6 text-center">✨ How It Helps You</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {benefits.map((benefit, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -143,7 +153,7 @@ const About = () => {
       </motion.div>
 
       {/* How It Works */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
@@ -152,7 +162,7 @@ const About = () => {
         <h2 className="text-2xl font-bold text-white mb-6 text-center">🔄 How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {steps.map((step, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -170,7 +180,7 @@ const About = () => {
       </motion.div>
 
       {/* Real Use Cases */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
@@ -179,7 +189,7 @@ const About = () => {
         <h2 className="text-2xl font-bold text-white mb-6 text-center">💡 Real Use Cases</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {useCases.map((useCase, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -193,7 +203,7 @@ const About = () => {
       </motion.div>
 
       {/* Testimonials */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
@@ -202,7 +212,7 @@ const About = () => {
         <h2 className="text-2xl font-bold text-white mb-6 text-center">💬 User Feedback</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {testimonials.map((testimonial, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -218,7 +228,7 @@ const About = () => {
       </motion.div>
 
       {/* Contact & Feedback Form */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
@@ -226,7 +236,7 @@ const About = () => {
       >
         <h2 className="text-2xl font-bold text-white mb-6 text-center">📝 Contact & Feedback</h2>
         <p className="text-gray-300 text-center mb-8">We'd love to hear from you! Share your feedback or get in touch with us.</p>
-        
+
         {/* Rating Section */}
         <div className="mb-6">
           <label className="text-white font-medium mb-2 block text-center">How would you rate your experience?</label>
@@ -243,8 +253,13 @@ const About = () => {
           </div>
         </div>
 
+        {/* Feedback Type */}
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-4">
-          {/* Feedback Type */}
+          <input
+            type="hidden"
+            name="_next"
+            value="http://localhost:5173/thank-you"
+          />
           <div>
             <label className="text-white font-medium mb-2 block">Type of Feedback</label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -253,11 +268,10 @@ const About = () => {
                   key={type}
                   type="button"
                   onClick={() => setFeedbackType(type.toLowerCase().replace(' ', '-'))}
-                  className={`p-3 rounded-xl border transition-all ${
-                    feedbackType === type.toLowerCase().replace(' ', '-')
-                      ? 'bg-purple-500/30 border-purple-500 text-white'
-                      : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
-                  }`}
+                  className={`p-3 rounded-xl border transition-all ${feedbackType === type.toLowerCase().replace(' ', '-')
+                    ? 'bg-purple-500/30 border-purple-500 text-white'
+                    : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
+                    }`}
                 >
                   {type}
                 </button>
@@ -324,13 +338,13 @@ const About = () => {
             whileTap={{ scale: 0.98 }}
             className="w-full py-4 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 text-white font-bold rounded-xl shadow-lg"
           >
-            {submitted ? '✅ Thank You!' : 'Send Message'}
+            Send Message
           </motion.button>
         </form>
       </motion.div>
 
       {/* Privacy & Safety */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 }}
@@ -344,7 +358,7 @@ const About = () => {
       </motion.div>
 
       {/* Accuracy Disclaimer */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9 }}
@@ -352,13 +366,13 @@ const About = () => {
       >
         <h2 className="text-2xl font-bold text-white mb-4 text-center">⚠️ Accuracy Disclaimer</h2>
         <p className="text-amber-200 text-lg text-center">
-          This AI assistant provides general health information and is <strong>NOT a replacement for a professional doctor</strong>. 
+          This AI assistant provides general health information and is <strong>NOT a replacement for a professional doctor</strong>.
           Always consult a healthcare professional for medical advice, diagnosis, or treatment.
         </p>
       </motion.div>
 
       {/* Future Improvements */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.0 }}
@@ -367,7 +381,7 @@ const About = () => {
         <h2 className="text-2xl font-bold text-white mb-6 text-center">🚀 Coming Soon</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {futureFeatures.map((feature, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -381,7 +395,7 @@ const About = () => {
       </motion.div>
 
       {/* Who Built It */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.1 }}
